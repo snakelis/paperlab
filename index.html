@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperLab · 文章排版工坊</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- 极简高密度顶栏 -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">纸</div>
+      <div class="brand-text">
+        <strong>PaperLab</strong>
+        <span class="brand-tag">公众号排版工坊</span>
+      </div>
+      <span class="status-pill" title="正文与本地插图不主动上传；远程图片仍可能产生网络请求">
+        <span class="live-dot"></span>内容本机保存
+      </span>
+    </div>
+
+    <div class="header-actions">
+      <button id="mcp-guide-button" type="button" class="btn btn-ghost" aria-haspopup="dialog" aria-controls="mcp-guide">AI / MCP 接入</button>
+      <a class="btn btn-ghost" href="https://paperlab.snakelis.top/" target="_blank" rel="noopener noreferrer" aria-label="PaperLab 官网（新窗口）">官网 ↗</a>
+      <div class="divider-v" aria-hidden="true"></div>
+      <button id="import-button" class="btn btn-ghost" title="导入本地 Markdown 文件">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        导入 .md
+      </button>
+      <button id="download-markdown" class="btn btn-ghost">保存 .md</button>
+      <button id="download-html" class="btn btn-ghost">导出 HTML</button>
+      <div class="divider-v"></div>
+      <button id="download-docx" class="btn btn-secondary">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        导出 Word
+      </button>
+      <button id="copy" class="btn btn-primary">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制公众号格式
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- 左侧配置栏：280px 宽 + 分组 Tab -->
+    <aside class="settings" aria-label="排版设置">
+      <div class="settings-tabs" role="tablist" aria-label="排版设置分组">
+        <button type="button" class="tab-btn active" id="tab-style" role="tab" aria-selected="true" aria-controls="panel-style" tabindex="0">主题与色彩</button>
+        <button type="button" class="tab-btn" id="tab-layout" role="tab" aria-selected="false" aria-controls="panel-layout" tabindex="-1">版式与细节</button>
+      </div>
+
+      <!-- Tab 1：主题与色彩 -->
+      <div class="tab-panel active" id="panel-style" role="tabpanel" aria-labelledby="tab-style">
+        <div class="control-group">
+          <div class="control-header">
+            <label id="theme-label">文章主题</label>
+            <span class="badge">9 款</span>
+          </div>
+          <div class="theme-options" aria-labelledby="theme-label"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label id="palette-label">主题色</label>
+            <span id="accent-name" class="badge accent-badge">翡翠绿</span>
+          </div>
+          <div id="accent-presets" class="accent-presets" role="group" aria-labelledby="palette-label"></div>
+          <div class="color-picker-row">
+            <label for="accent" class="color-picker-label">
+              <input type="color" id="accent" value="#087f74">
+              <span>自定义色值</span>
+            </label>
+            <code id="accent-value">#087F74</code>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="codeTheme">代码块风格</label>
+          </div>
+          <select id="codeTheme" class="select-input"></select>
+        </div>
+      </div>
+
+      <!-- Tab 2：版式与细节 -->
+      <div class="tab-panel" id="panel-layout" role="tabpanel" aria-labelledby="tab-layout" hidden>
+        <div class="control-group">
+          <div class="control-header">
+            <label for="font">正文字体</label>
+          </div>
+          <select id="font" class="select-input">
+            <option value="theme">跟随主题默认</option>
+            <option value="sans">无衬线 · 微软雅黑 / 苹方</option>
+            <option value="serif">衬线 · 宋体</option>
+            <option value="kai">楷体</option>
+            <option value="fang">仿宋</option>
+            <option value="heiti">黑体</option>
+            <option value="deng">等线</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="font-size">正文字号</label>
+            <output id="font-size-value" class="mono-val">16 px</output>
+          </div>
+          <input type="range" id="font-size" class="range-input" min="12" max="24" value="16" step="1">
+          <div class="range-ticks"><span>12px</span><span>16px</span><span>20px</span><span>24px</span></div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="control-group">
+            <div class="control-header"><label for="line-height">行间距</label></div>
+            <select id="line-height" class="select-input">
+              <option value="1.5">1.5 · 紧凑</option>
+              <option value="1.7">1.7 · 适中</option>
+              <option value="1.9" selected>1.9 · 舒适</option>
+              <option value="2.1">2.1 · 宽松</option>
+              <option value="2.3">2.3 · 疏朗</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-header"><label for="paragraphStyle">段落样式</label></div>
+            <select id="paragraphStyle" class="select-input">
+              <option value="normal">标准段距</option>
+              <option value="indent">首行缩进</option>
+              <option value="compact">紧凑段距</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2col">
+          <div class="control-group">
+            <div class="control-header"><label for="caption">图注来源</label></div>
+            <select id="caption" class="select-input">
+              <option value="alt">图片 alt</option>
+              <option value="title">图片 title</option>
+              <option value="none" selected>不显示图注</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-header"><label for="captionFormat">图注样式</label></div>
+            <select id="captionFormat" class="select-input">
+              <option value="numbered">图 1：编号</option>
+              <option value="plain" selected>纯文本</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header"><label for="preview-width">预览视口宽度</label></div>
+          <select id="preview-width" class="select-input">
+            <option value="375" selected>手机竖屏 · 375 px</option>
+            <option value="480">大屏手机 · 480 px</option>
+            <option value="680">桌面阅读 · 680 px</option>
+          </select>
+        </div>
+
+        <label class="switch-row" for="footnotes">
+          <span>外链转为文末参考引用</span>
+          <input type="checkbox" id="footnotes" checked>
+        </label>
+      </div>
+
+      <!-- 底部固定操作栏 -->
+      <div class="settings-footer">
+        <button id="reset-layout" type="button" class="btn-outline-sm">重置排版</button>
+        <button id="download-config" type="button" class="btn-outline-sm">保存 AI 配置</button>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <section class="workspace">
+      <div class="editor-grid">
+        <!-- 左栏：Markdown 写作区 -->
+        <section class="editor-pane">
+          <div class="pane-toolbar">
+            <div class="toolbar-left">
+              <span class="pane-dot"></span>
+              <strong>MARKDOWN 源码</strong>
+              <span class="sep">·</span>
+              <span id="save-state" class="meta-text">已自动保存</span>
+            </div>
+            <div class="toolbar-actions">
+              <button id="image-button" type="button" class="tool-btn">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                插图
+              </button>
+              <button id="table-button" type="button" class="tool-btn">
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+                表格
+              </button>
+              <button id="sample-button" type="button" class="tool-btn muted">恢复示例</button>
+            </div>
+          </div>
+
+          <div class="title-bar">
+            <label for="title" class="sr-only">文章标题</label>
+            <input id="title" type="text" placeholder="在此输入文章标题..." maxlength="200">
+          </div>
+
+          <label for="editor" class="sr-only">Markdown 正文</label>
+          <textarea id="editor" spellcheck="false" placeholder="输入 Markdown 正文，支持直接粘贴或拖入本地图片..."></textarea>
+
+          <footer class="pane-footer">
+            <span>支持拖拽 / Ctrl+V 粘贴本地图片</span>
+            <span id="word-count" class="mono-val">—</span>
+          </footer>
+        </section>
+
+        <!-- 右栏：公众号仿真预览区 -->
+        <section class="preview-pane">
+          <div class="pane-toolbar">
+            <div class="toolbar-left">
+              <span class="pane-dot green"></span>
+              <strong>实时排版预览</strong>
+            </div>
+            <div class="toolbar-right">
+              <span id="preview-size" class="size-badge">375 px</span>
+            </div>
+          </div>
+
+          <div class="preview-scroll">
+            <div class="paper-shell">
+              <div class="phone-notch" aria-hidden="true">
+                <span>PaperLab</span>
+                <span class="phone-title">公众号文章预览</span>
+                <span>本地渲染</span>
+              </div>
+              <div class="paper">
+                <article id="preview" class="article" data-theme="journal"></article>
+                <div class="paper-end">— END —</div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="pane-footer">
+            <span>图文完整预览 · 公众号导入效果需核对</span>
+            <span>WECHAT / DOCX</span>
+          </footer>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="mcp-guide" class="connection-guide" aria-labelledby="mcp-guide-title" aria-describedby="mcp-guide-summary">
+    <header class="guide-header">
+      <div><span class="guide-eyebrow">PAPERLAB · AGENT TOOLS</span><h2 id="mcp-guide-title">AI / MCP 接入</h2></div>
+      <button id="mcp-guide-close" type="button" class="btn btn-secondary" autofocus>关闭</button>
+      <p id="connection-copy-status" role="status" aria-live="polite"></p>
+    </header>
+    <div class="guide-content">
+      <p id="mcp-guide-summary">让 AI 写好 Markdown 和本地图片，再由 PaperLab 生成带排版与图片的 Word 文档。</p>
+      <div class="guide-note"><strong>接入方式：本机 stdio</strong><p>先在 AI 客户端所在的电脑或运行环境安装工具，再由客户端启动 MCP 进程。当前网页地址不是远程 MCP 服务地址，不需要 API Key；浏览器里的草稿不会自动同步给 Agent。</p></div>
+
+      <section aria-labelledby="guide-install-title">
+        <h3 id="guide-install-title">1. 安装工具</h3>
+        <p>建议使用 Node.js 22 与 pnpm 10.32.1。获取 PaperLab 源码后，在终端进入项目目录，安装依赖和导出需要的 Chromium。</p>
+        <div class="guide-code-heading"><span>安装命令</span><button type="button" class="tool-btn" data-copy-target="guide-install" aria-label="复制安装命令">复制</button></div>
+        <pre><code id="guide-install">pnpm install --frozen-lockfile
+pnpm exec playwright install chromium</code></pre>
+        <p>另建一个已存在的文章工作目录，例如 <code>article-workspace</code>，放入 <code>article.md</code> 与 <code>images/photo.png</code>。正文引用图片写作 <code>![图片说明](images/photo.png "图注")</code>；图片路径相对于文稿所在目录。</p>
+      </section>
+
+      <section aria-labelledby="guide-config-title">
+        <h3 id="guide-config-title">2. 配置 MCP 客户端</h3>
+        <p>将以下配置加入客户端的 MCP 配置，替换两处绝对路径。外层配置字段以所用客户端要求为准；Windows 路径可写为 <code>C:/tools/paperlab/scripts/mcp.mjs</code>，不要混用 Windows 与 WSL 路径。</p>
+        <div class="guide-code-heading"><span>通用客户端配置</span><button type="button" class="tool-btn" data-copy-target="guide-mcp-config" aria-label="复制 MCP 配置">复制</button></div>
+        <pre><code id="guide-mcp-config">{
+  "mcpServers": {
+    "paperlab": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/paperlab/scripts/mcp.mjs",
+        "--workspace",
+        "/absolute/path/to/article-workspace"
+      ]
+    }
+  }
+}</code></pre>
+        <p>客户端会启动以下进程并连接其输入输出，无需启动编辑网页。请直接使用 <code>node</code>，避免包管理器的提示混入协议输出。</p>
+        <div class="guide-code-heading"><span>MCP 启动命令</span><button type="button" class="tool-btn" data-copy-target="guide-start" aria-label="复制 MCP 启动命令">复制</button></div>
+        <pre><code id="guide-start">node /absolute/path/to/paperlab/scripts/mcp.mjs --workspace /absolute/path/to/article-workspace</code></pre>
+      </section>
+
+      <section aria-labelledby="guide-tools-title">
+        <h3 id="guide-tools-title">3. 让 AI 调用工具</h3>
+        <dl class="guide-tools">
+          <dt><code>list_layout_styles</code></dt><dd>参数为 <code>{}</code>，查询主题、颜色、字体和排版参数。先查询，再选择配置。</dd>
+          <dt><code>format_article</code></dt><dd>读取工作目录中已有的 Markdown 和图片，生成完整 DOCX。调用参数示例如下。</dd>
+        </dl>
+        <div class="guide-code-heading"><span>format_article 参数</span><button type="button" class="tool-btn" data-copy-target="guide-tool-arguments" aria-label="复制工具调用参数">复制</button></div>
+        <pre><code id="guide-tool-arguments">{
+  "input": "article.md",
+  "title": "文章排版示例",
+  "config": {
+    "theme": "bold",
+    "accent": "violet",
+    "fontSize": "18",
+    "caption": "title",
+    "captionFormat": "numbered"
+  }
+}</code></pre>
+        <p><code>input</code> 必填，使用工作目录内的 <code>.md</code> 或 <code>.markdown</code> 相对路径；<code>title</code>、<code>config</code> 可省略。字号、行距与宽度等数值参数使用字符串。</p>
+        <p>页面的「保存 AI 配置」导出的是排版 JSON，可作为这里的 <code>config</code> 使用，里面不包含正文、图片或 MCP 连接信息。</p>
+        <div class="guide-code-heading"><span>可直接交给 AI 的指令</span><button type="button" class="tool-btn" data-copy-target="guide-prompt" aria-label="复制 AI 调用指令">复制</button></div>
+        <pre><code id="guide-prompt">在指定工作目录准备好 Markdown 文稿和本地图片。先调用 PaperLab 的 list_layout_styles 查询支持的排版，再调用 format_article 生成含图 DOCX。检查返回 ok=true，并保留 artifact.absolutePath、sha256 和实际 config。失败时报告 error，不伪造文件路径，不上传或发表文章。</code></pre>
+      </section>
+
+      <section aria-labelledby="guide-output-title">
+        <h3 id="guide-output-title">4. 读取生成结果</h3>
+        <p>成功返回 <code>ok: true</code>，文件位于工作目录的 <code>.paperlab-output/&lt;id&gt;/article.docx</code>，同目录包含 <code>layout.json</code> 与 <code>manifest.json</code>。</p>
+        <p><code>artifact.absolutePath</code> 是运行主机上的文件路径，<code>bytes</code> 是文件大小，<code>sha256</code> 用于核验文件；它们不是公网下载地址或业务系统素材 ID。</p>
+        <p>失败返回 <code>ok: false</code> 与 <code>error.code/message</code>，MCP 另带 <code>isError: true</code>。遇到 <code>BUSY</code> 等待上次任务完成后重试；图片缺失或损坏会阻止导出。</p>
+        <p>文稿限 2 MB，单张图片限 5 MB、2400 万像素；支持 PNG、JPEG、WebP、GIF。图片需位于文稿目录或其子目录；Agent 导出不读取网络图片，请先准备本地文件。工具不改写正文，不上传、审批或发布文章。</p>
+      </section>
+
+      <details class="guide-fallback">
+        <summary>不使用 MCP？通过 JSON 命令行调用</summary>
+        <p>在插件目录新建 <code>request.json</code>，顶层用 <code>name</code> 和 <code>arguments</code> 包装工具名与参数：</p>
+        <div class="guide-code-heading"><span>request.json</span><button type="button" class="tool-btn" data-copy-target="guide-json-request" aria-label="复制 JSON 请求">复制</button></div>
+        <pre><code id="guide-json-request">{
+  "name": "format_article",
+  "arguments": {
+    "input": "article.md",
+    "title": "文章排版示例",
+    "config": { "theme": "bold", "accent": "violet" }
+  }
+}</code></pre>
+        <div class="guide-code-heading"><span>执行命令</span><button type="button" class="tool-btn" data-copy-target="guide-json-command" aria-label="复制 JSON 调用命令">复制</button></div>
+        <pre><code id="guide-json-command">node scripts/agent.mjs --workspace /absolute/path/to/article-workspace --request request.json</code></pre>
+        <p>成功退出码为 0，失败为 1，标准输出为 JSON；不传 <code>--request</code> 时从 stdin 读取单个请求。</p>
+      </details>
+      <p class="guide-repository">项目官网：<a href="https://paperlab.snakelis.top/" target="_blank" rel="noopener noreferrer">paperlab.snakelis.top ↗</a></p>
+    </div>
+  </dialog>
+
+  <input id="import-file" type="file" accept=".md,.markdown,text/markdown,text/plain" hidden>
+  <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+
+  <script type="importmap">{"imports":{"docx":"./node_modules/docx/dist/index.mjs","docx/math":"./node_modules/docx/dist/math.mjs"}}</script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

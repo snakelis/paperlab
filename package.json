@@ -1,0 +1,30 @@
+{
+  "name": "paperlab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "playwright test",
+    "export": "node scripts/export.mjs",
+    "agent": "node scripts/agent.mjs",
+    "mcp": "node scripts/mcp.mjs",
+    "test:agent": "node --test tests/agent.test.mjs",
+    "simulate:codex": "node scripts/simulate-codex.mjs",
+    "build": "node scripts/build.mjs",
+    "test:build": "pnpm build && node --test tests/build.test.mjs"
+  },
+  "dependencies": {
+    "docx": "9.16.1",
+    "dompurify": "3.5.0",
+    "marked": "18.3.0",
+    "playwright": "1.65.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  },
+  "packageManager": "pnpm@10.32.1",
+  "description": "Markdown article formatting and local DOCX export for people and AI agents",
+  "homepage": "https://paperlab.snakelis.top/",
+  "license": "MIT"
+}

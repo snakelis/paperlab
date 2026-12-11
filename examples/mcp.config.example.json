@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "paperlab": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/paperlab/scripts/mcp.mjs",
+        "--workspace",
+        "/absolute/path/to/article-workspace"
+      ]
+    }
+  }
+}
